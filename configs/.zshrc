@@ -1,5 +1,6 @@
 export LANG=en_US.UTF-8
 export PATH="$HOME/go/bin:/opt/homebrew/bin:$PATH"
+[ -x /home/linuxbrew/.linuxbrew/bin/brew ] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 [[ "$TERM" == "xterm-ghostty" ]] && export TERM=xterm-256color
 export ZSH="$HOME/.oh-my-zsh"
 

@@ -1,0 +1,23 @@
+name: Test install
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm] # N150, Pi Zero 2W/4/5
+        image: ["debian:bookworm", "debian:trixie", "ubuntu:24.04"]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: test/run.sh ${{ matrix.image }}
+
+  macos: # Apple Silicon, like the M1
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./start.sh && ./test/verify.sh

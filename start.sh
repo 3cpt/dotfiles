@@ -2,6 +2,11 @@
 
 set -e
 
+if [ "$(id -u)" -eq 0 ]; then
+    echo "❌ Run as your normal user, not root or sudo."
+    exit 1
+fi
+
 # Resolve script path and current directory
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CURRENT_DIR="$(pwd)"
@@ -39,7 +44,7 @@ elif [ "$OS" = "Linux" ]; then
 
     echo "Installing required packages (excluding held packages)"
     held=$(sudo apt-mark showhold | tr '\n' ' ')
-    packages=(git micro curl htop unzip fzf zsh tmux xclip kubectx jq) # bat
+    packages=(build-essential procps curl file git htop unzip zsh tmux xclip jq) # bat
 
     # Filter out held packages
     to_install=()
@@ -58,31 +63,25 @@ elif [ "$OS" = "Linux" ]; then
         echo "✅ All required packages are held or already handled."
     fi
 
-    echo "Installing atuin"
-    if command -v atuin &>/dev/null; then
-        echo "Atuin already installed, running update"
-        atuin update
-    else
-        curl --proto '=https' --tlsv1.2 -LsSf https://github.com/atuinsh/atuin/releases/latest/download/atuin-installer.sh -q | sh
+    BREW=/home/linuxbrew/.linuxbrew/bin/brew
+    if [ ! -x "$BREW" ]; then
+        echo "Installing Homebrew"
+        sudo -v
+        NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    fi
+    eval "$($BREW shellenv)"
+    if [ ! -w "$(brew --prefix)/Cellar" ]; then
+        echo "❌ Homebrew belongs to another user. Run this script as its owner."
+        exit 1
     fi
 
-    echo "Installing Proton Pass CLI"
-    if command -v pass-cli &>/dev/null; then
-        echo "pass-cli already installed"
-    else
-        curl -fsSL https://proton.me/download/pass-cli/install.sh | bash
-    fi
+    echo "Installing tools"
+    brew install atuin k9s lazydocker proton-pass-cli gh fzf micro kubectx
 
-    echo "Installing lazydocker"
-    curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash
-
-    echo "Installing k9s"
-    if command -v go &>/dev/null; then
-        go install github.com/derailed/k9s@latest
-        echo "✅ k9s installed via go install"
-    else
-        echo "⚠️ Cannot install k9s: Go is not installed"
-    fi
+    # Copies from the old curl installers shadow the brew ones on PATH
+    for old in "$HOME/.atuin/bin/atuin" "$HOME/.local/bin/pass-cli" "$HOME/.local/bin/lazydocker" "$HOME/go/bin/k9s"; do
+        if [ -e "$old" ]; then echo "⚠️ Remove old copy: rm $old"; fi
+    done
 else
     echo "Unsupported OS: $OS"
     exit 1
