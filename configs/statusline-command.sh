@@ -61,7 +61,7 @@ week_reset=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
 week_info=""
 if [ -n "$week_used" ]; then
     week_info="  week $(printf '%.0f' "$week_used")%"
-    [ -n "$week_reset" ] && week_info="${week_info} \033[2mresets $(date -r "$week_reset" '+%a %d %b %H:%M')\033[0m"
+    [ -n "$week_reset" ] && week_info="${week_info} \033[2mresets $(date -d "@$week_reset" '+%a %d %b %H:%M' 2>/dev/null || date -r "$week_reset" '+%a %d %b %H:%M')\033[0m"
 fi
 
 printf "\033[43m\033[1;30m%s\033[0m \033[1;37m%s\033[0m%b  \033[1;35m%s\033[0m%b%b%b\n" \

@@ -98,7 +98,7 @@ function ghprc() {
 
     if [[ -n "$pr_data" ]]; then
         local pr_number pr_title pr_url
-        read -r pr_number pr_title pr_url <<<"$pr_data"
+        IFS=$'\t' read -r pr_number pr_title pr_url <<<"$pr_data"
 
         if [[ -z "$pr_number" || -z "$pr_title" || -z "$pr_url" ]]; then
             echo "Error: PR data is null"
