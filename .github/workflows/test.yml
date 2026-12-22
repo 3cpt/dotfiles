@@ -13,11 +13,11 @@ jobs:
         image: ["debian:bookworm", "debian:trixie", "ubuntu:24.04"]
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: test/run.sh ${{ matrix.image }}
 
   macos: # Apple Silicon, like the M1
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: ./start.sh && ./test/verify.sh
